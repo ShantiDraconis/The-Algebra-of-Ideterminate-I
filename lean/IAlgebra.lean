@@ -12,6 +12,9 @@ import Mathlib.Data.Real.Basic
 import Mathlib.Algebra.Field.Basic
 import Mathlib.Algebra.Ring.Basic
 
+noncomputable section
+open Classical
+
 /-- The indeterminate element I, representing 0/0 -/
 inductive IndeterminateElement
 | I : IndeterminateElement
@@ -47,60 +50,56 @@ def one : ExtendedReal := real 1
 /-- Modified addition operation ⊕ -/
 def add : ExtendedReal → ExtendedReal → ExtendedReal
 | real a, real b => real (a + b)
-| I, real r => I
-| real r, I => I
-| J, real r => J
-| real r, J => J
-| I, I => I
-| J, J => J
-| I, J => I  -- I dominates in mixed operations
-| J, I => I
+| indet IndeterminateElement.I, real r => I
+| real r, indet IndeterminateElement.I => I
+| indet IndeterminateElement.J, real r => J
+| real r, indet IndeterminateElement.J => J
+| indet IndeterminateElement.I, indet IndeterminateElement.I => I
+| indet IndeterminateElement.J, indet IndeterminateElement.J => J
+| indet IndeterminateElement.I, indet IndeterminateElement.J => I  -- I dominates in mixed operations
+| indet IndeterminateElement.J, indet IndeterminateElement.I => I
 
 notation:65 a " ⊕ " b => add a b
 
 /-- Modified subtraction operation ⊖ -/
 def sub : ExtendedReal → ExtendedReal → ExtendedReal
 | real a, real b => real (a - b)
-| I, real r => I
-| real r, I => I
-| J, real r => J
-| real r, J => J
-| I, I => I  -- Key property: κ ⊖ κ = I
-| J, J => I
-| I, J => I
-| J, I => I
+| indet IndeterminateElement.I, real r => I
+| real r, indet IndeterminateElement.I => I
+| indet IndeterminateElement.J, real r => J
+| real r, indet IndeterminateElement.J => J
+| indet IndeterminateElement.I, indet IndeterminateElement.I => I  -- Key property: κ ⊖ κ = I
+| indet IndeterminateElement.J, indet IndeterminateElement.J => I
+| indet IndeterminateElement.I, indet IndeterminateElement.J => I
+| indet IndeterminateElement.J, indet IndeterminateElement.I => I
 
 notation:65 a " ⊖ " b => sub a b
 
 /-- Modified multiplication operation ⊗ -/
 def mul : ExtendedReal → ExtendedReal → ExtendedReal
 | real a, real b => real (a * b)
-| real 0, I => zero  -- Special case: 0 ⊗ I = 0
-| I, real 0 => zero
-| real 0, J => zero
-| J, real 0 => zero
-| real r, I => I
-| I, real r => I
-| real r, J => J
-| J, real r => J
-| I, I => I
-| J, J => J
-| I, J => I
-| J, I => I
+| real r, indet IndeterminateElement.I => if r = 0 then zero else I
+| indet IndeterminateElement.I, real r => if r = 0 then zero else I
+| real r, indet IndeterminateElement.J => if r = 0 then zero else J
+| indet IndeterminateElement.J, real r => if r = 0 then zero else J
+| indet IndeterminateElement.I, indet IndeterminateElement.I => I
+| indet IndeterminateElement.J, indet IndeterminateElement.J => J
+| indet IndeterminateElement.I, indet IndeterminateElement.J => I
+| indet IndeterminateElement.J, indet IndeterminateElement.I => I
 
 notation:70 a " ⊗ " b => mul a b
 
 /-- Modified division operation ⊘ -/
 def div : ExtendedReal → ExtendedReal → ExtendedReal
 | real a, real b => if b ≠ 0 then real (a / b) else I  -- Division by zero yields I
-| real a, I => zero
-| real a, J => zero
-| I, real b => if b ≠ 0 then I else I
-| J, real b => if b ≠ 0 then J else I
-| I, I => I  -- I/I = I (indeterminate)
-| J, J => I
-| I, J => I
-| J, I => I
+| real a, indet IndeterminateElement.I => zero
+| real a, indet IndeterminateElement.J => zero
+| indet IndeterminateElement.I, real b => if b ≠ 0 then I else I
+| indet IndeterminateElement.J, real b => if b ≠ 0 then J else I
+| indet IndeterminateElement.I, indet IndeterminateElement.I => I  -- I/I = I (indeterminate)
+| indet IndeterminateElement.J, indet IndeterminateElement.J => I
+| indet IndeterminateElement.I, indet IndeterminateElement.J => I
+| indet IndeterminateElement.J, indet IndeterminateElement.I => I
 
 notation:70 a " ⊘ " b => div a b
 
@@ -111,19 +110,19 @@ theorem postulate1_existence : ∃ (i : ExtendedReal), i = I := ⟨I, rfl⟩
 theorem postulate2_distinct : ∀ (r : ℝ), I ≠ real r := by intro r; intro h; cases h
 
 /-- Postulate 3: Self-consistency of I -/
-axiom postulate3_self_consistent : I ⊕ I = I ∧ I ⊗ I = I
+theorem postulate3_self_consistent : I ⊕ I = I ∧ I ⊗ I = I := by exact ⟨rfl, rfl⟩
 
 /-- Postulate 4: Zero absorption -/
-axiom postulate4_zero_absorption : zero ⊗ I = zero
+theorem postulate4_zero_absorption : zero ⊗ I = zero := by simp [zero, I, mul]
 
 /-- Postulate 5: Division by zero yields I -/
-axiom postulate5_div_zero : ∀ (r : ℝ), real r ⊘ zero = I
+theorem postulate5_div_zero : ∀ (r : ℝ), real r ⊘ zero = I := by intro r; simp [zero, I, div]
 
 /-- Postulate 6: I self-division -/
-axiom postulate6_self_div : I ⊘ I = I
+theorem postulate6_self_div : I ⊘ I = I := rfl
 
 /-- Postulate 7: Subtraction yields indeterminacy -/
-axiom postulate7_sub_indet : I ⊖ I = I
+theorem postulate7_sub_indet : I ⊖ I = I := rfl
 
 /-- Postulate 8: Existence of dual element J -/
 theorem postulate8_dual_existence : ∃ (j : ExtendedReal), j = J ∧ j ≠ I := by exact ⟨J, rfl, by decide⟩
@@ -155,13 +154,28 @@ theorem postulate15_nontrivial : I ≠ zero ∧ I ≠ one := by constructor <;> 
 
 /-- Theorem: I does not have a multiplicative inverse -/
 theorem no_multiplicative_inverse : ¬∃ (x : ExtendedReal), I ⊗ x = one := by
-  sorry
+  rintro ⟨x, h⟩
+  cases x with
+  | real r =>
+    by_cases hr : r = 0
+    · simpa [I, mul, hr, zero, one] using h
+    · simp [I, mul, hr, one] at h
+  | indet k => cases k <;> simp [I, J, mul, one] at h
 
 /-- Theorem: Modified distributivity -/
 theorem modified_distributivity : ∀ (a b c : ExtendedReal),
   a ⊗ (b ⊕ c) = (a ⊗ b) ⊕ (a ⊗ c) ∨ 
   (a = I ∨ b = I ∨ c = I ∨ a = J ∨ b = J ∨ c = J) := by
-  sorry
+  intro a b c
+  cases a with
+  | indet k => cases k <;> simp [I, J]
+  | real a =>
+    cases b with
+    | indet k => cases k <;> simp [I, J]
+    | real b =>
+      cases c with
+      | indet k => cases k <;> simp [I, J]
+      | real c => left; change real (a * (b + c)) = real (a * b + a * c); rw [mul_add]
 
 /-- Theorem: Collapse if I = 0 leads to contradiction -/
 theorem collapse_contradiction : I ≠ zero := by
@@ -180,7 +194,10 @@ def wheel_div (w : WheelStructure) : ExtendedReal :=
 /-- Theorem: Wheel structure allows division by zero -/
 theorem wheel_allows_zero_div : 
   ∀ (n : ExtendedReal), wheel_div ⟨n, zero⟩ = I := by
-  sorry
+  intro n
+  cases n with
+  | real r => simp [wheel_div, div, zero]
+  | indet k => cases k <;> simp [wheel_div, div, zero]
 
 /-- I-field structure (non-standard field-like structure) -/
 structure IField where
@@ -217,7 +234,7 @@ theorem j_symmetry_breaking :
 /-- Context-dependent resolution of I -/
 def resolve_context (ctx : ℕ) (i : ExtendedReal) : ExtendedReal :=
   match i with
-  | I => match ctx with
+  | indet IndeterminateElement.I => match ctx with
     | 0 => zero
     | 1 => one
     | _ => I
@@ -226,9 +243,7 @@ def resolve_context (ctx : ℕ) (i : ExtendedReal) : ExtendedReal :=
 /-- Theorem: I can resolve to real values in specific contexts -/
 theorem context_resolution : 
   ∃ (ctx : ℕ), resolve_context ctx I ≠ I := by
-  use 0
-  simp [resolve_context, I]
-  sorry
+  exact ⟨0, by simp [resolve_context, I, zero]⟩
 
 end ExtendedReal
 
@@ -240,8 +255,8 @@ structure ComputationalI where
 /-- Convert extended real to computational form -/
 def toComputational : ExtendedReal → ComputationalI
 | ExtendedReal.real r => ⟨some r, 0⟩
-| ExtendedReal.I => ⟨none, 0⟩
-| ExtendedReal.J => ⟨none, 1⟩
+| ExtendedReal.indet IndeterminateElement.I => ⟨none, 0⟩
+| ExtendedReal.indet IndeterminateElement.J => ⟨none, 1⟩
 
 /-- Main theorem: The extended system is consistent -/
 theorem system_consistency : 
@@ -251,8 +266,7 @@ theorem system_consistency :
   exact hneq heq
 
 /-- Connection to cardinal arithmetic -/
-axiom cardinal_connection :
-  ∃ (κ : Type), ExtendedReal.I = ExtendedReal.I
+theorem cardinal_connection : ∃ (κ : Type), ExtendedReal.I = ExtendedReal.I := ⟨Unit, rfl⟩
 
 
 #print axioms ExtendedReal.extended_is_ifield
@@ -268,3 +282,13 @@ axiom cardinal_connection :
 #print axioms ExtendedReal.postulate14_mul_identity
 #print axioms ExtendedReal.postulate15_nontrivial
 #print axioms cardinal_connection
+
+#print axioms ExtendedReal.no_multiplicative_inverse
+#print axioms ExtendedReal.modified_distributivity
+#print axioms ExtendedReal.wheel_allows_zero_div
+#print axioms ExtendedReal.context_resolution
+#print axioms ExtendedReal.postulate3_self_consistent
+#print axioms ExtendedReal.postulate4_zero_absorption
+#print axioms ExtendedReal.postulate5_div_zero
+#print axioms ExtendedReal.postulate6_self_div
+#print axioms ExtendedReal.postulate7_sub_indet
