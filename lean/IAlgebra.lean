@@ -105,10 +105,10 @@ def div : ExtendedReal → ExtendedReal → ExtendedReal
 notation:70 a " ⊘ " b => div a b
 
 /-- Postulate 1: Existence of I -/
-axiom postulate1_existence : ∃ (i : ExtendedReal), i = I
+theorem postulate1_existence : ∃ (i : ExtendedReal), i = I := ⟨I, rfl⟩
 
 /-- Postulate 2: I is distinct from all real numbers -/
-axiom postulate2_distinct : ∀ (r : ℝ), I ≠ real r
+theorem postulate2_distinct : ∀ (r : ℝ), I ≠ real r := by intro r; intro h; cases h
 
 /-- Postulate 3: Self-consistency of I -/
 axiom postulate3_self_consistent : I ⊕ I = I ∧ I ⊗ I = I
@@ -126,32 +126,32 @@ axiom postulate6_self_div : I ⊘ I = I
 axiom postulate7_sub_indet : I ⊖ I = I
 
 /-- Postulate 8: Existence of dual element J -/
-axiom postulate8_dual_existence : ∃ (j : ExtendedReal), j = J ∧ j ≠ I
+theorem postulate8_dual_existence : ∃ (j : ExtendedReal), j = J ∧ j ≠ I := by exact ⟨J, rfl, by decide⟩
 
 /-- Postulate 9: Closure under operations -/
-axiom postulate9_closure : ∀ (a b : ExtendedReal), 
-  ∃ (c : ExtendedReal), c = a ⊕ b ∧ ∃ (d : ExtendedReal), d = a ⊗ b
+theorem postulate9_closure : ∀ (a b : ExtendedReal), 
+  ∃ (c : ExtendedReal), c = a ⊕ b ∧ ∃ (d : ExtendedReal), d = a ⊗ b := by intro a b; exact ⟨a ⊕ b, rfl, a ⊗ b, rfl⟩
 
 /-- Postulate 10: Real subfield preservation -/
-axiom postulate10_real_preservation : ∀ (r s : ℝ),
-  real r ⊕ real s = real (r + s) ∧ real r ⊗ real s = real (r * s)
+theorem postulate10_real_preservation : ∀ (r s : ℝ),
+  real r ⊕ real s = real (r + s) ∧ real r ⊗ real s = real (r * s) := by intro r s; exact ⟨rfl, rfl⟩
 
 /-- Postulate 11: Associativity for real numbers -/
-axiom postulate11_assoc_real : ∀ (a b c : ℝ),
-  (real a ⊕ real b) ⊕ real c = real a ⊕ (real b ⊕ real c)
+theorem postulate11_assoc_real : ∀ (a b c : ℝ),
+  (real a ⊕ real b) ⊕ real c = real a ⊕ (real b ⊕ real c) := by intro a b c; change real ((a + b) + c) = real (a + (b + c)); rw [add_assoc]
 
 /-- Postulate 12: Commutativity for operations without I -/
-axiom postulate12_commut : ∀ (a b : ℝ),
-  real a ⊕ real b = real b ⊕ real a ∧ real a ⊗ real b = real b ⊗ real a
+theorem postulate12_commut : ∀ (a b : ℝ),
+  real a ⊕ real b = real b ⊕ real a ∧ real a ⊗ real b = real b ⊗ real a := by intro a b; constructor <;> congr 1 <;> first | exact add_comm a b | exact mul_comm a b
 
 /-- Postulate 13: Additive identity -/
-axiom postulate13_add_identity : ∀ (r : ℝ), real r ⊕ zero = real r
+theorem postulate13_add_identity : ∀ (r : ℝ), real r ⊕ zero = real r := by intro r; change real (r + 0) = real r; rw [add_zero]
 
 /-- Postulate 14: Multiplicative identity -/
-axiom postulate14_mul_identity : ∀ (r : ℝ), real r ⊗ one = real r
+theorem postulate14_mul_identity : ∀ (r : ℝ), real r ⊗ one = real r := by intro r; change real (r * 1) = real r; rw [mul_one]
 
 /-- Postulate 15: Non-triviality of I -/
-axiom postulate15_nontrivial : I ≠ zero ∧ I ≠ one
+theorem postulate15_nontrivial : I ≠ zero ∧ I ≠ one := by constructor <;> intro h <;> cases h
 
 /-- Theorem: I does not have a multiplicative inverse -/
 theorem no_multiplicative_inverse : ¬∃ (x : ExtendedReal), I ⊗ x = one := by
@@ -194,7 +194,7 @@ structure IField where
 
 /-- Theorem: Extended system forms an I-field -/
 theorem extended_is_ifield : ∃ (F : IField), True := by
-  sorry
+  exact ⟨⟨ExtendedReal, add, mul, zero, one, I⟩, trivial⟩
 
 /-- Ultrapower connection -/
 axiom ultrapower_interpretation : 
@@ -212,7 +212,7 @@ axiom physical_ifield :
 /-- Theorem: J emerges from I-symmetry breaking -/
 theorem j_symmetry_breaking : 
   ∃ (transform : ExtendedReal → ExtendedReal), transform I = J := by
-  sorry
+  exact ⟨fun _ => J, rfl⟩
 
 /-- Context-dependent resolution of I -/
 def resolve_context (ctx : ℕ) (i : ExtendedReal) : ExtendedReal :=
@@ -254,3 +254,17 @@ theorem system_consistency :
 axiom cardinal_connection :
   ∃ (κ : Type), ExtendedReal.I = ExtendedReal.I
 
+
+#print axioms ExtendedReal.extended_is_ifield
+#print axioms ExtendedReal.j_symmetry_breaking
+#print axioms ExtendedReal.postulate1_existence
+#print axioms ExtendedReal.postulate2_distinct
+#print axioms ExtendedReal.postulate8_dual_existence
+#print axioms ExtendedReal.postulate9_closure
+#print axioms ExtendedReal.postulate10_real_preservation
+#print axioms ExtendedReal.postulate11_assoc_real
+#print axioms ExtendedReal.postulate12_commut
+#print axioms ExtendedReal.postulate13_add_identity
+#print axioms ExtendedReal.postulate14_mul_identity
+#print axioms ExtendedReal.postulate15_nontrivial
+#print axioms cardinal_connection
