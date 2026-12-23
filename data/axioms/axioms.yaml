@@ -351,7 +351,7 @@ cardinal_arithmetic:
       - provides gravitational "grip" preventing galactic dispersion
       - represents vacuum energy/cosmological constant Λ
       - couples to matter through modified Einstein equations
-      - formula: "Λ ⊗ J^⊗4" gives dark energy density
+      - 'formula: "Λ ⊗ J^⊗4" gives dark energy density'
     
   - id: CA5
     name: "I-Field Inflaton"
